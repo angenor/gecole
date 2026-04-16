@@ -1,0 +1,640 @@
+
+
+**BRAINSTORMING**
+
+────────────────────────────
+
+Plateforme de Gestion Scolaire et Universitaire
+
+**avec Agents IA Ultra-Optimisés par Service**
+
+Niveaux couverts :
+
+**École Primaire  |  École Secondaire  |  Université / Grande École**
+
+**Architecture : Monolith-First, Microservice-Ready**
+
+Flutter (Web/Desktop/Mobile)  |  Rust / Actix Web (Monolithe)  |  FastAPI (Sidecar IA)
+
+*Document de travail — Version 2.0 — Mars 2026*
+
+# **TABLE DES MATIERES**
+
+**PARTIE I — ECOLE PRIMAIRE (12 services \+ agents IA)**
+
+**PARTIE II — ECOLE SECONDAIRE (17 services \+ agents IA)**
+
+**PARTIE III — UNIVERSITE / GRANDE ECOLE (18 services \+ agents IA)**
+
+**PARTIE IV — ARCHITECTURE TECHNIQUE (Monolith-First)**
+
+**PARTIE V — STRATEGIE APPS MOBILES**
+
+**PARTIE VI — RECAPITULATIF DES AGENTS IA**
+
+*Chaque service est détaillé avec : description, fonctionnalités exhaustives, agent IA dédié, et applications mobiles par type d’utilisateur.*
+
+# **PARTIE I — ECOLE PRIMAIRE**
+
+*12 services couvrant l’intégralité de la gestion d’un établissement primaire. Utilisateurs principaux : direction, enseignants, parents.*
+
+| 1\. Direction et Administration |  |
+| :---- | :---- |
+| **Description** | Pilotage global de l’établissement, coordination des équipes, relations avec les autorités de tutelle et les parents. |
+| **Fonctionnalités** | Tableau de bord de pilotage (KPIs : effectifs, taux de réussite, absences) Gestion des inscriptions / réinscriptions avec workflow de validation Génération automatique des documents administratifs (certificats, attestations) Gestion du calendrier scolaire et des événements Annuaire numérique du personnel et des parents Gestion des réunions (convocations, PV, suivi des décisions) Module de communication (annonces, circulaires, notifications push) Gestion des dossiers élèves (CRUD complet avec historique) |
+| **Agent IA** | Agent IA « Directeur Virtuel » : génère automatiquement les rapports de pilotage, rédige les courriers administratifs, analyse les tendances (absences, performances), propose des recommandations stratégiques, automatise les inscriptions avec vérification des pièces, et gère le calendrier avec détection des conflits. |
+| **Apps Mobile** | **Enseignants :** Consultation du calendrier, notifications, accès aux circulaires **Parents :** Suivi en temps réel des informations de l’école, inscription en ligne, messagerie directe avec la direction |
+
+| 2\. Service Pédagogique |  |
+| :---- | :---- |
+| **Description** | Gestion des programmes, des méthodes d’enseignement et du suivi des apprentissages. |
+| **Fonctionnalités** | Gestion des programmes par niveau/classe/matière Planification des séquences pédagogiques Bibliothèque de ressources pédagogiques partagées Suivi de la progression des élèves par compétence Gestion des emplois du temps (génération automatique anti-conflits) Cahier de textes numérique Gestion des devoirs et évaluations Outils de remédiation et différenciation pédagogique |
+| **Agent IA** | Agent IA « Pédagogue » : génère des séquences pédagogiques adaptées au programme officiel, propose des exercices différenciés selon le niveau de chaque élève, analyse les résultats pour détecter les lacunes, génère automatiquement les emplois du temps optimaux, et crée des supports pédagogiques personnalisés. |
+| **Apps Mobile** | **Enseignants :** Consultation et saisie du cahier de textes, création d’exercices, suivi de progression en classe **Parents :** Consultation du cahier de textes, des devoirs à faire, de la progression de l’enfant |
+
+| 3\. Service des Évaluations et Notes |  |
+| :---- | :---- |
+| **Description** | Gestion complète du cycle d’évaluation : création, correction, publication et analyse des résultats. |
+| **Fonctionnalités** | Création de barèmes et grilles d’évaluation personnalisés Saisie des notes (par compétence ou par note chiffrée) Génération automatique des bulletins scolaires Calcul automatique des moyennes (pondérées, par matière, générale) Historique complet des évaluations par élève Graphiques et statistiques de performance (classe, individuel) Export PDF des bulletins et relevés de notes Tableaux d’honneur et classements automatiques |
+| **Agent IA** | Agent IA « Évaluateur » : analyse les résultats pour identifier les tendances et les élèves en difficulté, génère des appréciations personnalisées sur les bulletins, propose des plans de remédiation ciblés, détecte les anomalies de notation, et prédit les risques d’échec. |
+| **Apps Mobile** | **Enseignants :** Saisie des notes sur mobile/tablette en temps réel, scan de copies **Parents :** Réception des bulletins, consultation des notes, graphiques de progression |
+
+| 4\. Vie Scolaire, Présence et Discipline |  |
+| :---- | :---- |
+| **Description** | Suivi des présences, gestion de la discipline et de la sécurité des élèves. |
+| **Fonctionnalités** | Appel numérique (par classe, par séance, avec géolocalisation optionnelle) Suivi des absences, retards, dispenses avec justificatifs Notification automatique aux parents en cas d’absence Gestion des sanctions et mesures disciplinaires Registre des incidents et rapports de comportement Suivi des conseils de discipline Gestion des autorisations de sortie Statistiques d’assiduité par classe/élève/période |
+| **Agent IA** | Agent IA « Surveillant Virtuel » : détecte les schémas d’absentéisme récurrent, envoie des alertes prédictives, génère automatiquement les rapports d’assiduité, propose des interventions adaptées pour les élèves à risque, et automatise les notifications aux parents. |
+| **Apps Mobile** | **Enseignants :** Appel en un tap, scan QR des élèves, signalement d’incidents rapide **Parents :** Notification en temps réel des absences/retards, justification en ligne, suivi disciplinaire |
+
+| 5\. Service Financier et Comptable |  |
+| :---- | :---- |
+| **Description** | Gestion budgétaire, facturation et suivi des paiements. |
+| **Fonctionnalités** | Gestion des frais de scolarité (facturation, échéanciers, rappels) Suivi des paiements avec multi-canaux (mobile money, carte, espèces, virement) Gestion du budget de l’établissement (recettes/dépenses) Comptabilité générale et analytique Gestion des salaires du personnel Suivi des subventions et dons Génération de reçus et factures automatiques Rapports financiers périodiques et tableaux de bord |
+| **Agent IA** | Agent IA « Comptable Virtuel » : automatise la facturation et les relances, prédit les flux de trésorerie, détecte les anomalies comptables, génère les rapports financiers, optimise les budgets prévisionnels, et réconcilie automatiquement les paiements. |
+| **Apps Mobile** | **Parents :** Paiement en ligne, consultation des factures, historique des paiements, reçus téléchargeables |
+
+| 6\. Ressources Humaines |  |
+| :---- | :---- |
+| **Description** | Gestion du personnel enseignant et non-enseignant. |
+| **Fonctionnalités** | Dossiers du personnel (profil, contrat, qualifications) Gestion des affectations et emplois du temps du personnel Suivi des congés, absences et remplacements Gestion de la paie et des charges sociales Évaluation des performances du personnel Plan de formation continue Gestion des recrutements Pointage et suivi du temps de travail |
+| **Agent IA** | Agent IA « RH Manager » : automatise la planification des remplacements, analyse les performances du personnel, génère les fiches de paie, détecte les risques de burnout, propose des plans de formation personnalisés, et optimise les affectations. |
+| **Apps Mobile** | **Enseignants/Personnel :** Pointage mobile, demande de congés, consultation des fiches de paie, planning |
+
+| 7\. Cantine et Restauration |  |
+| :---- | :---- |
+| **Description** | Organisation des repas et suivi nutritionnel. |
+| **Fonctionnalités** | Gestion des menus hebdomadaires Inscription/désinscription à la cantine Suivi des allergies et régimes alimentaires Facturation des repas Gestion des stocks alimentaires Suivi de l’hygiène et conformité HACCP Statistiques de fréquentation Commande automatique des approvisionnements |
+| **Agent IA** | Agent IA « Chef Virtuel » : génère des menus équilibrés respectant les allergies, optimise les commandes et réduit le gaspillage, prédit la fréquentation, gère automatiquement les stocks et les alertes de réapprovisionnement. |
+| **Apps Mobile** | **Parents :** Consultation des menus, inscription/désinscription, signalement d’allergies, paiement |
+
+| 8\. Santé Scolaire et Infirmerie |  |
+| :---- | :---- |
+| **Description** | Suivi médical, premiers soins et prévention santé. |
+| **Fonctionnalités** | Dossier médical par élève (vaccinations, allergies, traitements) Registre des visites à l’infirmerie Gestion des urgences et protocoles d’intervention Suivi des campagnes de vaccination Gestion des PAI (Projets d’Accueil Individualisés) Alertes médicales pour les enseignants Statistiques de santé (épidémies, tendances) Liaison avec les professionnels de santé externes |
+| **Agent IA** | Agent IA « Infirmier Virtuel » : génère des alertes épidémiologiques, rappelle les vaccinations, détecte les patterns de visites fréquentes (indicateurs de maltraitance ou stress), produit les rapports sanitaires, et guide les premiers soins. |
+| **Apps Mobile** | **Enseignants :** Consultation des alertes médicales par élève, signalement d’urgence **Parents :** Carnet de santé numérique, rappels de vaccinations, notification d’incidents |
+
+| 9\. Entretien, Maintenance et Sécurité |  |
+| :---- | :---- |
+| **Description** | Gestion des bâtiments, équipements et sécurité de l’établissement. |
+| **Fonctionnalités** | Inventaire des équipements et locaux Gestion des demandes d’intervention (tickets) Planning de maintenance préventive Suivi des consommables et fournitures Gestion des accès et vidéosurveillance Plans d’évacuation et exercices de sécurité Suivi des normes de sécurité et conformité Gestion des espaces verts et propreté |
+| **Agent IA** | Agent IA « Facility Manager » : planifie automatiquement les maintenances préventives, priorise les tickets d’intervention, prédit les besoins en fournitures, surveille la conformité réglementaire, et optimise les coûts d’entretien. |
+| **Apps Mobile** | **Personnel :** Signalement de problèmes (photo \+ localisation), suivi des tickets d’intervention |
+
+| 10\. Transport Scolaire |  |
+| :---- | :---- |
+| **Description** | Organisation et suivi du transport des élèves. |
+| **Fonctionnalités** | Gestion des itinéraires et arrêts Inscription au transport scolaire Suivi GPS en temps réel des bus Gestion des chauffeurs et véhicules Notifications d’arrivée/départ aux parents Facturation du transport Gestion des retards et incidents Optimisation des trajets |
+| **Agent IA** | Agent IA « Logisticien Virtuel » : optimise les itinéraires en temps réel, prédit les retards, gère dynamiquement les arrêts selon les inscriptions, envoie automatiquement les notifications, et planifie la maintenance des véhicules. |
+| **Apps Mobile** | **Parents :** Suivi GPS du bus en temps réel, notification d’arrivée, signalement d’absence du bus **Chauffeurs :** Navigation, liste des élèves, confirmation des montées/descentes |
+
+| 11\. Communication et Relations Parents |  |
+| :---- | :---- |
+| **Description** | Canal de communication centralisé entre l’école et les familles. |
+| **Fonctionnalités** | Messagerie interne (direction, parents, enseignants) Notifications push et SMS Gestion des circulaires et annonces Agenda partagé des événements Sondages et enquêtes de satisfaction Portail parent avec accès centralisé Gestion des rendez-vous parent-enseignant Groupes de diffusion par classe/niveau |
+| **Agent IA** | Agent IA « Community Manager » : rédige et traduit automatiquement les communications, programme l’envoi aux moments optimaux, analyse le sentiment des retours parents, génère des résumés des échanges, et chatbot d’assistance 24/7 pour les parents. |
+| **Apps Mobile** | **Enseignants :** Messagerie, envoi de circulaires, prise de RDV **Parents :** Messagerie, calendrier, notifications, chatbot d’assistance |
+
+| 12\. Service Social et Psychologique |  |
+| :---- | :---- |
+| **Description** | Accompagnement des élèves en difficulté et bien-être scolaire. |
+| **Fonctionnalités** | Dossiers de suivi psychosocial (confidentiel) Signalement et suivi des cas de harcèlement Gestion des rendez-vous avec le psychologue/assistant social Programmes de bien-être et prévention Liaison avec les services sociaux externes Suivi des élèves en situation de handicap Questionnaires de bien-être anonymisés Alertes automatiques sur les profils à risque |
+| **Agent IA** | Agent IA « Bien-Être » : détecte les signaux faibles de mal-être via l’analyse croisée (absences \+ notes \+ comportement), génère des alertes précoces, propose des ressources adaptées, produit des rapports anonymisés de climat scolaire, et facilite la coordination avec les partenaires extérieurs. |
+| **Apps Mobile** | **Enseignants :** Signalement confidentiel de situations préoccupantes **Parents :** Prise de RDV, accès à des ressources de soutien parental |
+
+# **PARTIE II — ECOLE SECONDAIRE**
+
+*17 services : les 12 du primaire enrichis \+ 5 services spécifiques au secondaire. Nouvel utilisateur : l’élève (app facultative).*
+
+| 1\. Direction et Administration |  |
+| :---- | :---- |
+| **Description** | Pilotage global de l’établissement, coordination des équipes, relations avec les autorités de tutelle et les parents. |
+| **Fonctionnalités** | Tableau de bord de pilotage (KPIs : effectifs, taux de réussite, absences) Gestion des inscriptions / réinscriptions avec workflow de validation Génération automatique des documents administratifs (certificats, attestations) Gestion du calendrier scolaire et des événements Annuaire numérique du personnel et des parents Gestion des réunions (convocations, PV, suivi des décisions) Module de communication (annonces, circulaires, notifications push) Gestion des dossiers élèves (CRUD complet avec historique) |
+| **Agent IA** | Agent IA « Directeur Virtuel » : génère automatiquement les rapports de pilotage, rédige les courriers administratifs, analyse les tendances (absences, performances), propose des recommandations stratégiques, automatise les inscriptions avec vérification des pièces, et gère le calendrier avec détection des conflits. |
+| **Apps Mobile** | **Enseignants :** Consultation du calendrier, notifications, accès aux circulaires **Parents :** Suivi en temps réel des informations de l’école, inscription en ligne, messagerie directe avec la direction |
+
+| 2\. Service Pédagogique |  |
+| :---- | :---- |
+| **Description** | Gestion des programmes, des méthodes d’enseignement et du suivi des apprentissages. |
+| **Fonctionnalités** | Gestion des programmes par niveau/classe/matière Planification des séquences pédagogiques Bibliothèque de ressources pédagogiques partagées Suivi de la progression des élèves par compétence Gestion des emplois du temps (génération automatique anti-conflits) Cahier de textes numérique Gestion des devoirs et évaluations Outils de remédiation et différenciation pédagogique |
+| **Agent IA** | Agent IA « Pédagogue » : génère des séquences pédagogiques adaptées au programme officiel, propose des exercices différenciés selon le niveau de chaque élève, analyse les résultats pour détecter les lacunes, génère automatiquement les emplois du temps optimaux, et crée des supports pédagogiques personnalisés. |
+| **Apps Mobile** | **Enseignants :** Consultation et saisie du cahier de textes, création d’exercices, suivi de progression en classe **Parents :** Consultation du cahier de textes, des devoirs à faire, de la progression de l’enfant |
+
+| 3\. Service des Évaluations et Notes |  |
+| :---- | :---- |
+| **Description** | Gestion complète du cycle d’évaluation : création, correction, publication et analyse des résultats. |
+| **Fonctionnalités** | Création de barèmes et grilles d’évaluation personnalisés Saisie des notes (par compétence ou par note chiffrée) Génération automatique des bulletins scolaires Calcul automatique des moyennes (pondérées, par matière, générale) Historique complet des évaluations par élève Graphiques et statistiques de performance (classe, individuel) Export PDF des bulletins et relevés de notes Tableaux d’honneur et classements automatiques |
+| **Agent IA** | Agent IA « Évaluateur » : analyse les résultats pour identifier les tendances et les élèves en difficulté, génère des appréciations personnalisées sur les bulletins, propose des plans de remédiation ciblés, détecte les anomalies de notation, et prédit les risques d’échec. |
+| **Apps Mobile** | **Enseignants :** Saisie des notes sur mobile/tablette en temps réel, scan de copies **Parents :** Réception des bulletins, consultation des notes, graphiques de progression |
+
+| 4\. Vie Scolaire, Présence et Discipline |  |
+| :---- | :---- |
+| **Description** | Suivi des présences, gestion de la discipline et de la sécurité des élèves. |
+| **Fonctionnalités** | Appel numérique (par classe, par séance, avec géolocalisation optionnelle) Suivi des absences, retards, dispenses avec justificatifs Notification automatique aux parents en cas d’absence Gestion des sanctions et mesures disciplinaires Registre des incidents et rapports de comportement Suivi des conseils de discipline Gestion des autorisations de sortie Statistiques d’assiduité par classe/élève/période |
+| **Agent IA** | Agent IA « Surveillant Virtuel » : détecte les schémas d’absentéisme récurrent, envoie des alertes prédictives, génère automatiquement les rapports d’assiduité, propose des interventions adaptées pour les élèves à risque, et automatise les notifications aux parents. |
+| **Apps Mobile** | **Enseignants :** Appel en un tap, scan QR des élèves, signalement d’incidents rapide **Parents :** Notification en temps réel des absences/retards, justification en ligne, suivi disciplinaire |
+
+| 5\. Service Financier et Comptable |  |
+| :---- | :---- |
+| **Description** | Gestion budgétaire, facturation et suivi des paiements. |
+| **Fonctionnalités** | Gestion des frais de scolarité (facturation, échéanciers, rappels) Suivi des paiements avec multi-canaux (mobile money, carte, espèces, virement) Gestion du budget de l’établissement (recettes/dépenses) Comptabilité générale et analytique Gestion des salaires du personnel Suivi des subventions et dons Génération de reçus et factures automatiques Rapports financiers périodiques et tableaux de bord |
+| **Agent IA** | Agent IA « Comptable Virtuel » : automatise la facturation et les relances, prédit les flux de trésorerie, détecte les anomalies comptables, génère les rapports financiers, optimise les budgets prévisionnels, et réconcilie automatiquement les paiements. |
+| **Apps Mobile** | **Parents :** Paiement en ligne, consultation des factures, historique des paiements, reçus téléchargeables |
+
+| 6\. Ressources Humaines |  |
+| :---- | :---- |
+| **Description** | Gestion du personnel enseignant et non-enseignant. |
+| **Fonctionnalités** | Dossiers du personnel (profil, contrat, qualifications) Gestion des affectations et emplois du temps du personnel Suivi des congés, absences et remplacements Gestion de la paie et des charges sociales Évaluation des performances du personnel Plan de formation continue Gestion des recrutements Pointage et suivi du temps de travail |
+| **Agent IA** | Agent IA « RH Manager » : automatise la planification des remplacements, analyse les performances du personnel, génère les fiches de paie, détecte les risques de burnout, propose des plans de formation personnalisés, et optimise les affectations. |
+| **Apps Mobile** | **Enseignants/Personnel :** Pointage mobile, demande de congés, consultation des fiches de paie, planning |
+
+| 7\. Cantine et Restauration |  |
+| :---- | :---- |
+| **Description** | Organisation des repas et suivi nutritionnel. |
+| **Fonctionnalités** | Gestion des menus hebdomadaires Inscription/désinscription à la cantine Suivi des allergies et régimes alimentaires Facturation des repas Gestion des stocks alimentaires Suivi de l’hygiène et conformité HACCP Statistiques de fréquentation Commande automatique des approvisionnements |
+| **Agent IA** | Agent IA « Chef Virtuel » : génère des menus équilibrés respectant les allergies, optimise les commandes et réduit le gaspillage, prédit la fréquentation, gère automatiquement les stocks et les alertes de réapprovisionnement. |
+| **Apps Mobile** | **Parents :** Consultation des menus, inscription/désinscription, signalement d’allergies, paiement |
+
+| 8\. Santé Scolaire et Infirmerie |  |
+| :---- | :---- |
+| **Description** | Suivi médical, premiers soins et prévention santé. |
+| **Fonctionnalités** | Dossier médical par élève (vaccinations, allergies, traitements) Registre des visites à l’infirmerie Gestion des urgences et protocoles d’intervention Suivi des campagnes de vaccination Gestion des PAI (Projets d’Accueil Individualisés) Alertes médicales pour les enseignants Statistiques de santé (épidémies, tendances) Liaison avec les professionnels de santé externes |
+| **Agent IA** | Agent IA « Infirmier Virtuel » : génère des alertes épidémiologiques, rappelle les vaccinations, détecte les patterns de visites fréquentes (indicateurs de maltraitance ou stress), produit les rapports sanitaires, et guide les premiers soins. |
+| **Apps Mobile** | **Enseignants :** Consultation des alertes médicales par élève, signalement d’urgence **Parents :** Carnet de santé numérique, rappels de vaccinations, notification d’incidents |
+
+| 9\. Entretien, Maintenance et Sécurité |  |
+| :---- | :---- |
+| **Description** | Gestion des bâtiments, équipements et sécurité de l’établissement. |
+| **Fonctionnalités** | Inventaire des équipements et locaux Gestion des demandes d’intervention (tickets) Planning de maintenance préventive Suivi des consommables et fournitures Gestion des accès et vidéosurveillance Plans d’évacuation et exercices de sécurité Suivi des normes de sécurité et conformité Gestion des espaces verts et propreté |
+| **Agent IA** | Agent IA « Facility Manager » : planifie automatiquement les maintenances préventives, priorise les tickets d’intervention, prédit les besoins en fournitures, surveille la conformité réglementaire, et optimise les coûts d’entretien. |
+| **Apps Mobile** | **Personnel :** Signalement de problèmes (photo \+ localisation), suivi des tickets d’intervention |
+
+| 10\. Transport Scolaire |  |
+| :---- | :---- |
+| **Description** | Organisation et suivi du transport des élèves. |
+| **Fonctionnalités** | Gestion des itinéraires et arrêts Inscription au transport scolaire Suivi GPS en temps réel des bus Gestion des chauffeurs et véhicules Notifications d’arrivée/départ aux parents Facturation du transport Gestion des retards et incidents Optimisation des trajets |
+| **Agent IA** | Agent IA « Logisticien Virtuel » : optimise les itinéraires en temps réel, prédit les retards, gère dynamiquement les arrêts selon les inscriptions, envoie automatiquement les notifications, et planifie la maintenance des véhicules. |
+| **Apps Mobile** | **Parents :** Suivi GPS du bus en temps réel, notification d’arrivée, signalement d’absence du bus **Chauffeurs :** Navigation, liste des élèves, confirmation des montées/descentes |
+
+| 11\. Communication et Relations Parents |  |
+| :---- | :---- |
+| **Description** | Canal de communication centralisé entre l’école et les familles. |
+| **Fonctionnalités** | Messagerie interne (direction, parents, enseignants) Notifications push et SMS Gestion des circulaires et annonces Agenda partagé des événements Sondages et enquêtes de satisfaction Portail parent avec accès centralisé Gestion des rendez-vous parent-enseignant Groupes de diffusion par classe/niveau |
+| **Agent IA** | Agent IA « Community Manager » : rédige et traduit automatiquement les communications, programme l’envoi aux moments optimaux, analyse le sentiment des retours parents, génère des résumés des échanges, et chatbot d’assistance 24/7 pour les parents. |
+| **Apps Mobile** | **Enseignants :** Messagerie, envoi de circulaires, prise de RDV **Parents :** Messagerie, calendrier, notifications, chatbot d’assistance |
+
+| 12\. Service Social et Psychologique |  |
+| :---- | :---- |
+| **Description** | Accompagnement des élèves en difficulté et bien-être scolaire. |
+| **Fonctionnalités** | Dossiers de suivi psychosocial (confidentiel) Signalement et suivi des cas de harcèlement Gestion des rendez-vous avec le psychologue/assistant social Programmes de bien-être et prévention Liaison avec les services sociaux externes Suivi des élèves en situation de handicap Questionnaires de bien-être anonymisés Alertes automatiques sur les profils à risque |
+| **Agent IA** | Agent IA « Bien-Être » : détecte les signaux faibles de mal-être via l’analyse croisée (absences \+ notes \+ comportement), génère des alertes précoces, propose des ressources adaptées, produit des rapports anonymisés de climat scolaire, et facilite la coordination avec les partenaires extérieurs. |
+| **Apps Mobile** | **Enseignants :** Signalement confidentiel de situations préoccupantes **Parents :** Prise de RDV, accès à des ressources de soutien parental |
+
+| 13\. Service des Examens Officiels |  |
+| :---- | :---- |
+| **Description** | Organisation spécifique des examens nationaux (BEPC, Baccalauréat) et examens blancs. |
+| **Fonctionnalités** | Gestion des inscriptions aux examens officiels Organisation des examens blancs et sessions de révision Gestion des salles d’examen et des surveillants Création et sécurisation des sujets Gestion des copies et corrections Proclamation des résultats Statistiques de réussite par filière/classe Gestion des réclamations et recours |
+| **Agent IA** | Agent IA « Examinateur » : planifie automatiquement les salles et surveillants sans conflits, génère des sujets types par matière, analyse les statistiques d’examens pour orienter la préparation, détecte les anomalies dans les résultats, et automatise la gestion logistique des sessions. |
+| **Apps Mobile** | **Enseignants :** Planning de surveillance, accès aux sujets, saisie des corrections **Élèves :** Consultation des résultats, accès aux annales, planning des examens **Parents :** Suivi des résultats, calendrier des examens |
+
+| 14\. Orientation Scolaire et Professionnelle |  |
+| :---- | :---- |
+| **Description** | Accompagnement dans le choix des filières, séries et orientation post-secondaire. |
+| **Fonctionnalités** | Tests d’aptitude et d’intérêt professionnel Gestion des fiches d’orientation Catalogue des filières et débouchés Organisation de forums métiers et portes ouvertes Suivi des voeux d’orientation Entretiens individuels d’orientation Partenariats avec les universités et centres de formation Statistiques d’insertion post-secondaire |
+| **Agent IA** | Agent IA « Conseiller d’Orientation » : analyse le profil académique et les intérêts de chaque élève pour recommander des filières, simule des parcours possibles, met en relation avec des anciens élèves, génère des rapports d’orientation personnalisés, et veille sur les opportunités de bourses. |
+| **Apps Mobile** | **Élèves :** Tests d’orientation, exploration des métiers, chat avec le conseiller IA **Parents :** Consultation des recommandations, guide des filières |
+
+| 15\. Portail Élève et Vie Associative |  |
+| :---- | :---- |
+| **Description** | Espace numérique dédié aux élèves pour la gestion de leur vie scolaire et extrascolaire. |
+| **Fonctionnalités** | Espace personnel avec emploi du temps, notes, absences Gestion des clubs et activités extrascolaires Forum/espace d’échange entre élèves (modéré) Candidature au conseil des élèves Inscription aux compétitions sportives et culturelles Agenda personnel synchronisé Bibliothèque de ressources en ligne Gestion des projets de groupe |
+| **Agent IA** | Agent IA « Assistant Élève » : organise l’agenda en fonction des priorités, rappelle les devoirs et échéances, suggère des clubs selon les centres d’intérêt, aide à la révision avec des quiz générés automatiquement, et répond aux questions scolaires. |
+| **Apps Mobile** | **Élèves :** App complète : EDT, notes, devoirs, forums, clubs, assistant IA de révision |
+
+| 16\. Internat et Hébergement |  |
+| :---- | :---- |
+| **Description** | Gestion de la vie en internat pour les élèves résidants. |
+| **Fonctionnalités** | Gestion des chambres et affectations Suivi des présences en internat (appel du soir/matin) Règlement intérieur numérique Gestion des autorisations de sortie week-end Surveillance nocturne et gestion des incidents Facturation de l’hébergement Inventaire du mobilier et équipements Communication avec les parents d’internes |
+| **Agent IA** | Agent IA « Gestionnaire d’Internat » : optimise les affectations de chambres, gère automatiquement les autorisations de sortie, détecte les problèmes récurrents, génère les rapports de vie en internat, et facilite la communication avec les familles. |
+| **Apps Mobile** | **Élèves :** Demande d’autorisation de sortie, signalement de problèmes **Parents :** Validation des sorties, suivi de la vie en internat |
+
+| 17\. CDI et Bibliothèque Numérique |  |
+| :---- | :---- |
+| **Description** | Centre de documentation et d’information avec ressources physiques et numériques. |
+| **Fonctionnalités** | Catalogue en ligne des ouvrages Système de prêt/retour avec codes-barres/QR Accès aux ressources numériques (e-books, vidéos éducatives) Réservation de créneaux au CDI Suivi des retards de retour avec relances automatiques Suggestions de lecture personnalisées Organisation d’animations culturelles Statistiques d’utilisation et rapports |
+| **Agent IA** | Agent IA « Documentaliste » : recommande des lectures en fonction du profil scolaire, gère automatiquement les relances, indexe et classe les nouvelles acquisitions, crée des dossiers thématiques, et analyse les tendances de lecture. |
+| **Apps Mobile** | **Élèves :** Recherche documentaire, réservation, liste de lecture, scanner ISBN **Enseignants :** Réservation de séances au CDI, recommandation de ressources |
+
+**Note :** Les 12 premiers services sont identiques au primaire mais avec des fonctionnalités enrichies pour le contexte secondaire (gestion des filières, plus de matières, internat, examens officiels, etc.).
+
+# **PARTIE III — UNIVERSITE / GRANDE ECOLE (Publique et Privée)**
+
+*18 services spécifiques au supérieur. Utilisateurs : direction, enseignants-chercheurs, étudiants, doctorants, alumni, candidats, partenaires.*
+
+| 1\. Gouvernance et Direction Générale |  |
+| :---- | :---- |
+| **Description** | Pilotage stratégique de l’établissement, gestion des instances et des politiques académiques. |
+| **Fonctionnalités** | Tableau de bord stratégique multi-indicateurs (KPI académiques, financiers, recherche) Gestion des instances (CA, conseil académique, conseil scientifique, CEVU) Workflow de délibération et de vote en ligne Gestion des accréditations (HCERES, AACSB, EQUIS, AMBA) Planification stratégique pluriannuelle Reporting automatique aux autorités de tutelle Gestion des conventions et partenariats institutionnels Audit interne et contrôle de gestion |
+| **Agent IA** | Agent IA « Stratège » : génère des analyses stratégiques multicritères, prépare automatiquement les dossiers d’accréditation, produit les PV de conseil, simule l’impact des décisions budgétaires, et benchmark avec les établissements concurrents. |
+| **Apps Mobile** | **Direction :** Dashboard stratégique mobile, notifications critiques, validation de workflows |
+
+| 2\. Administration et Secrétariat Général |  |
+| :---- | :---- |
+| **Description** | Coordination administrative centrale, gestion documentaire et conformité réglementaire. |
+| **Fonctionnalités** | GED (Gestion Électronique des Documents) centralisée Gestion des courriers entrants/sortants avec workflow Service juridique intégré (contrats, contentieux, propriété intellectuelle) Marchés publics et achats (appels d’offres, suivi des fournisseurs) Gestion du protocole et des événements institutionnels Archives numériques avec OCR et recherche avancée Conformité RGPD et protection des données Gestion des délégations de signature |
+| **Agent IA** | Agent IA « Secrétaire Général » : classe et route automatiquement les courriers, rédige les contrats et conventions types, vérifie la conformité légale, gère les délais réglementaires, et produit les rapports d’activité administratifs. |
+| **Apps Mobile** | **Personnel administratif :** Gestion documentaire mobile, validation de workflows, suivi des courriers |
+
+| 3\. Scolarité et Admissions |  |
+| :---- | :---- |
+| **Description** | Gestion complète du parcours étudiant de l’admission à la diplomation. |
+| **Fonctionnalités** | Plateforme d’admission en ligne (candidature, pièces, suivi) Gestion des concours d’entrée (grandes écoles) Inscriptions administratives et pédagogiques Gestion des parcours, filières, options et spécialisations Transferts, équivalences et VAE Gestion multi-campus et multi-filière Délivrance des diplômes et suppléments au diplôme Portail étudiant self-service (attestations, certificats, relevés) |
+| **Agent IA** | Agent IA « Registraire » : pré-évalue les dossiers de candidature, vérifie automatiquement les pièces, génère les lettres d’admission, calcule les équivalences, chatbot d’admission pour les candidats, et détecte les dossiers incomplets. |
+| **Apps Mobile** | **Étudiants :** Candidature en ligne, suivi du dossier, inscription, téléchargement de documents **Candidats :** Suivi de candidature, chatbot d’orientation, upload de pièces |
+
+| 4\. Service Pédagogique et Académique |  |
+| :---- | :---- |
+| **Description** | Coordination de l’enseignement, des programmes et de l’innovation pédagogique. |
+| **Fonctionnalités** | Gestion des maquettes de formation (ECTS/crédits) Emplois du temps avec gestion de contraintes complexes (multi-sites, mutualisations) Plateforme LMS intégrée (cours en ligne, hybrides, MOOC) Gestion des départements et UFR Suivi des heures d’enseignement (services statutaires, heures complémentaires) Innovation pédagogique (classes inversées, serious games, simulations) Gestion des intervenants extérieurs et vacataires Evaluation des enseignements par les étudiants |
+| **Agent IA** | Agent IA « Directeur Académique » : génère des emplois du temps optimaux multi-contraintes, recommande des innovations pédagogiques, analyse les évaluations des enseignements, produit les maquettes conformes aux standards, et optimise la répartition des charges d’enseignement. |
+| **Apps Mobile** | **Enseignants :** Saisie de cours, dépôt de ressources, suivi des heures, évaluations **Étudiants :** Accès aux cours, emploi du temps, évaluation des enseignements |
+
+| 5\. Examens et Délibérations |  |
+| :---- | :---- |
+| **Description** | Organisation des sessions d’examens, jurys et diplomation. |
+| **Fonctionnalités** | Planification des sessions d’examens (salles, surveillants, copies) Gestion des modalités de contrôle (CC, CT, mixte) Saisie et calcul des notes (ECTS, compensations, capitalisations) Gestion des jurys et procès-verbaux de délibération Gestion des rattrapages et sessions spéciales Aménagements d’examens (handicap, sportifs de haut niveau) Détection de plagiat intégrée Relevés de notes et attestations de réussite automatiques |
+| **Agent IA** | Agent IA « Examinateur Universitaire » : planifie les sessions sans conflits (étudiants multi-filières), calcule automatiquement les compensations et capitalisations, prépare les PV de jury, détecte le plagiat avec IA, et gère les recours. |
+| **Apps Mobile** | **Enseignants :** Saisie de notes, dépôt de sujets, surveillance d’examens **Étudiants :** Consultation des résultats, planning des examens, inscription aux rattrapages |
+
+| 6\. Recherche et Valorisation |  |
+| :---- | :---- |
+| **Description** | Pilotage de la recherche, gestion des laboratoires et valorisation de la production scientifique. |
+| **Fonctionnalités** | Gestion des laboratoires et équipes de recherche Suivi des projets de recherche (ANR, ERC, H2020, contrats privés) Référentiel HAL des publications Gestion des brevets et licences Suivi budgétaire des projets de recherche Gestion des équipements scientifiques partagés Indicateurs bibliométriques (h-index, citations, facteur d’impact) Transfert technologique et création de spin-offs |
+| **Agent IA** | Agent IA « Research Manager » : veille scientifique automatisée, identification d’appels à projets pertinents, aide à la rédaction de propositions, analyse bibliométrique, détection d’opportunités de collaboration, et suivi automatique des publications. |
+| **Apps Mobile** | **Chercheurs :** Soumission de projets, suivi des publications, dashboard recherche **Doctorants :** Suivi de thèse, dépôt d’articles, gestion des écoles doctorales |
+
+| 7\. Relations Internationales |  |
+| :---- | :---- |
+| **Description** | Stratégie d’internationalisation, mobilité et partenariats à l’étranger. |
+| **Fonctionnalités** | Gestion des accords de partenariat internationaux Programme de mobilité sortante (Erasmus, conventions bilatérales) Accueil des étudiants internationaux (visa, logement, intégration) Gestion des doubles diplômes et co-diplomations Cours de langues et FLE (Français Langue Étrangère) Suivi des stages internationaux Cartographie mondiale des partenariats Gestion des Summer Schools et programmes courts |
+| **Agent IA** | Agent IA « International Advisor » : matche automatiquement les profils étudiants avec les universités partenaires, gère les démarches administratives de mobilité, traduit les documents, chatbot multilingue pour les étudiants internationaux, et analyse les flux de mobilité. |
+| **Apps Mobile** | **Étudiants :** Candidature mobilité, guide d’accueil interactif, chat multilingue **Étudiants internationaux :** Onboarding numérique, aide visa/logement, communauté |
+
+| 8\. Insertion Professionnelle et Career Center |  |
+| :---- | :---- |
+| **Description** | Accompagnement des étudiants vers l’emploi et gestion du réseau alumni. |
+| **Fonctionnalités** | Plateforme de stages et emplois (offres, candidatures, conventions) Ateliers CV, lettre de motivation, simulation d’entretien Organisation de forums entreprises et job dating Réseau alumni (annuaire, événements, mentorat) Enquêtes d’insertion professionnelle Partenariats entreprises et taxe d’apprentissage Gestion de l’alternance et de l’apprentissage Statistiques d’emploi et de salaire par filière |
+| **Agent IA** | Agent IA « Career Coach » : matche profils étudiants avec offres, optimise les CV avec IA, simule des entretiens d’embauche, analyse le marché de l’emploi par secteur, génère des recommandations de carrière personnalisées, et active le réseau alumni. |
+| **Apps Mobile** | **Étudiants :** Recherche de stages/emplois, création de CV assistée, simulation entretien **Alumni :** Annuaire, offres de mentorat, événements, don |
+
+| 9\. Service Financier et Comptable |  |
+| :---- | :---- |
+| **Description** | Gestion budgétaire et comptable avancée d’un établissement d’enseignement supérieur. |
+| **Fonctionnalités** | Budget global et budgets par composante/laboratoire Comptabilité publique (public) ou privée selon le statut Gestion des frais d’inscription différenciés Suivi de la taxe d’apprentissage et du mécénat Contrôle de gestion et comptabilité analytique Facturation des prestations (formation continue, locations) Gestion de la trésorerie et des placements Fundraising et gestion de la fondation (privé) |
+| **Agent IA** | Agent IA « CFO Virtuel » : modélisation financière prédictive, optimisation budgétaire multi-composantes, détection d’anomalies, automatisation des clôtures comptables, projection de trésorerie, et génération de rapports pour les instances. |
+| **Apps Mobile** | **Étudiants :** Paiement en ligne, échéancier, demande de bourse **Direction :** Dashboard financier temps réel, alertes budgétaires |
+
+| 10\. Ressources Humaines |  |
+| :---- | :---- |
+| **Description** | Gestion du personnel académique, administratif et technique d’un établissement complexe. |
+| **Fonctionnalités** | Recrutement multi-catégories (MCF, PU, BIATSS, vacataires, contractuels) Gestion des carrières et avancements (CNU, commissions) Gestion de la masse salariale et des heures complémentaires Congés pour recherche (CRCT, délégation CNRS) Plan de formation du personnel Dialogue social et CSE Gestion des enseignants-chercheurs (service, décharges, primes) QVT (Qualité de Vie au Travail) et prévention des RPS |
+| **Agent IA** | Agent IA « DRH Universitaire » : automatise les campagnes de recrutement, simule l’impact des promotions sur la masse salariale, planifie les remplacements, analyse le climat social, génère les tableaux de bord RH, et propose des plans de formation. |
+| **Apps Mobile** | **Personnel :** Congés, fiches de paie, pointage, demandes administratives **Enseignants :** Suivi du service, heures complémentaires, évaluations |
+
+| 11\. Vie Étudiante et Services Sociaux |  |
+| :---- | :---- |
+| **Description** | Accompagnement global des étudiants dans leur vie quotidienne et associative. |
+| **Fonctionnalités** | Gestion des associations étudiantes (création, financement, suivi) Attribution des bourses et aides sociales Service logement (résidences universitaires, annonces) Restauration universitaire (menus, inscriptions, paiement) Service de santé universitaire (SSU) Soutien psychologique et cellule d’écoute Accompagnement handicap et accessibilité Activités sportives (SUAPS) et culturelles Élections étudiantes et représentation |
+| **Agent IA** | Agent IA « Campus Life » : recommande des logements, gère les demandes de bourses, détecte les étudiants en difficulté, organise les événements campus, chatbot d’aide au quotidien (administratif, social, médical), et facilite la vie associative. |
+| **Apps Mobile** | **Étudiants :** App campus complète : logement, bourses, santé, associations, sport, restaurants, chatbot |
+
+| 12\. Communication, Marketing et Alumni |  |
+| :---- | :---- |
+| **Description** | Stratégie de communication, recrutement étudiant et animation de la communauté. |
+| **Fonctionnalités** | Site web institutionnel et portails thématiques Stratégie réseaux sociaux multiplateforme Campagnes de recrutement étudiant (SEO, SEA, salons) Relations presse et médias Branding et identité visuelle Gestion des événements (portes ouvertes, cérémonies de remise de diplômes) Plateforme alumni complète (annuaire, mentorat, dons, événements) Production de contenus (vidéos, podcasts, articles) |
+| **Agent IA** | Agent IA « Brand Manager » : génère du contenu pour les réseaux sociaux, analyse la réputation en ligne, personnalise les campagnes de recrutement, segmente la base alumni, automatise les newsletters, et mesure le ROI des campagnes marketing. |
+| **Apps Mobile** | **Alumni :** Réseau social privé, événements, mentorat, don en ligne **Candidats :** Visite virtuelle, chatbot d’admission, contenus immersifs |
+
+| 13\. Systèmes d’Information et Numérique |  |
+| :---- | :---- |
+| **Description** | Infrastructure IT, cybersécurité et transformation numérique. |
+| **Fonctionnalités** | Infrastructure réseau et serveurs (cloud / on-premise) ENT (Environnement Numérique de Travail) Cybersécurité et SOC (Security Operations Center) Gestion des identités et accès (SSO, LDAP) Support technique (helpdesk, ticketing) Intégration des SI (ERP, LMS, CRM, BI) Data warehouse et Business Intelligence Conformité numérique (RGPD, archivage légal) |
+| **Agent IA** | Agent IA « DSI » : monitoring prédictif de l’infrastructure, détection de menaces cyber, automatisation du helpdesk (chatbot IT), optimisation des ressources cloud, et génération de dashboards BI automatisés. |
+| **Apps Mobile** | **Tous utilisateurs :** Helpdesk mobile, signalement de problèmes, accès VPN, chatbot IT |
+
+| 14\. Patrimoine, Logistique et Sécurité |  |
+| :---- | :---- |
+| **Description** | Gestion des campus, des bâtiments et de la sécurité des personnes et des biens. |
+| **Fonctionnalités** | Gestion du patrimoine immobilier multi-campus Planification des travaux et rénovations Réservation de salles et amphis Gestion énergétique et développement durable (RSE) Sécurité incendie, contrôle d’accès, vidéoprotection Gestion du parc automobile et logistique Entretien et propreté des campus Plan de continuité d’activité (PCA) |
+| **Agent IA** | Agent IA « Campus Manager » : optimise la gestion énergétique (smart building), planifie les maintenances prédictives, gère dynamiquement les réservations de salles, surveille la sécurité via l’analyse vidéo, et simule l’impact des travaux. |
+| **Apps Mobile** | **Tous utilisateurs :** Réservation de salles, signalement, itinéraire campus, alertes sécurité |
+
+| 15\. Bibliothèque Universitaire |  |
+| :---- | :---- |
+| **Description** | Système documentaire avancé avec ressources physiques et électroniques. |
+| **Fonctionnalités** | SIGB (Système Intégré de Gestion de Bibliothèque) Accès aux bases de données scientifiques (Scopus, Web of Science, JSTOR) Gestion des abonnements numériques Prêt inter-bibliothèques (PIB) Réservation de postes de travail et salles de groupe Dépôt et archivage des thèses Formation à la recherche documentaire Archives ouvertes et Open Access |
+| **Agent IA** | Agent IA « Bibliothécaire Virtuel » : recherche documentaire avancée en langage naturel, recommandation de sources pour les mémoires/thèses, veille thématique automatisée, aide à la citation et à la bibliographie, et analyse des usages. |
+| **Apps Mobile** | **Étudiants/Chercheurs :** Recherche documentaire, réservation, scanner ISBN, aide bibliographique IA |
+
+| 16\. Qualité, Accréditation et Audit |  |
+| :---- | :---- |
+| **Description** | Démarche qualité continue et conformité aux standards nationaux et internationaux. |
+| **Fonctionnalités** | Pilotage des démarches d’accréditation Cartographie des processus Enquêtes de satisfaction (étudiants, personnel, employeurs) Tableau de bord qualité avec indicateurs ISO Gestion des non-conformités et actions correctives Audit interne et revue de direction Benchmarking et classements internationaux Amélioration continue (PDCA) |
+| **Agent IA** | Agent IA « Quality Assurance » : collecte et analyse automatiquement les données qualité, prépare les dossiers d’accréditation, identifie les non-conformités, génère les rapports d’auto-évaluation, et suit les plans d’action correctifs. |
+| **Apps Mobile** | **Direction qualité :** Dashboard qualité, suivi des audits, alertes non-conformité |
+
+| 17\. Incubateur, Entrepreneuriat et Innovation |  |
+| :---- | :---- |
+| **Description** | Accompagnement des projets entrepreneuriaux et de l’innovation. |
+| **Fonctionnalités** | Gestion de l’incubateur / accélérateur Programme d’entrepreneuriat étudiant Fab Lab et espaces de coworking Concours et challenges d’innovation Accompagnement des startups (mentorat, financement, juridique) Propriété intellectuelle et brevets Partenariats avec l’écosystème (investisseurs, corporates) Suivi des startups incubées (KPIs, succès) |
+| **Agent IA** | Agent IA « Startup Advisor » : évalue les projets entrepreneuriaux, connecte avec des mentors et investisseurs pertinents, génère des business plans, analyse la viabilité des projets, et veille sur les opportunités de financement. |
+| **Apps Mobile** | **Étudiants entrepreneurs :** Soumission de projets, booking Fab Lab, suivi d’incubation, réseau |
+
+| 18\. Restauration et Hébergement |  |
+| :---- | :---- |
+| **Description** | Gestion des restaurants universitaires et des résidences étudiantes. |
+| **Fonctionnalités** | Gestion multi-points de restauration Menus adaptés (végétarien, halal, sans gluten, etc.) Paiement sans contact (carte étudiante, mobile) Gestion des résidences étudiantes multi-sites Attribution des logements par algorithme Gestion des contrats de bail et états des lieux Maintenance des résidences Communauté résidente et animations |
+| **Agent IA** | Agent IA « Campus Life Services » : prédit la fréquentation des restaurants, optimise les menus et les coûts, attribue les logements avec équité algorithmique, gère les réclamations, et analyse la satisfaction. |
+| **Apps Mobile** | **Étudiants :** Menus du jour, paiement mobile, demande de logement, signalement de problèmes |
+
+# **PARTIE IV — ARCHITECTURE TECHNIQUE**
+
+## **Philosophie : Monolith-First, Microservice-Ready**
+
+L’architecture adoptée suit le principe « Monolith-First » : démarrer avec un monolithe modulaire bien structuré, découpable à terme en microservices quand le besoin de scalabilité indépendante se présentera. Cela permet de livrer plus vite, de réduire la complexité opérationnelle initiale, et d’éviter les pièges de l’over-engineering prématuré.
+
+### **Pourquoi ne pas commencer par des microservices**
+
+* Complexité opérationnelle disproportionnée au démarrage (orchestration, monitoring, débogage distribué)
+
+* Overhead réseau inter-services inutile quand tout tient sur un seul serveur
+
+* Difficulté à définir les bons boundaries de services sans retour du terrain
+
+* Coût d’infrastructure multiplié (un conteneur par service vs un seul binaire)
+
+* Les frontières modulaires dans le monolithe sont exactement les futures frontières de microservices
+
+### **Stratégie de séparation future**
+
+* Chaque module métier est un crate Rust indépendant avec une interface (trait) bien définie
+
+* Les modules communiquent via des appels de fonctions internes (pas de couplage direct aux structs)
+
+* La base de données utilise des schémas séparés par domaine (schema-per-module)
+
+* Quand un module atteint ses limites de performance ou de scaling, il suffit de l’extraire en service indépendant avec sa propre base, en remplaçant les appels internes par du gRPC ou NATS
+
+* Aucune réécriture nécessaire : le code métier reste identique
+
+## **Stack Technologique**
+
+| Couche | Technologie | Justification |
+| :---- | :---- | :---- |
+| Frontend Web \+ Desktop | Flutter (Web \+ Desktop) | Code unique multi-plateforme, performances natives, réduction des coûts de développement |
+| Apps Mobile | Flutter (iOS \+ Android) | Codebase unifiée avec le web et le desktop, hot reload, UI riche et fluide |
+| Monolithe applicatif | Rust (Actix web) | Performance extrême, faible empreinte mémoire (10x moins que Java/Go), sécurité mémoire, idéal pour contraintes serveur |
+| API IA (sidecar) | FastAPI (Python) | Écosystème IA Python (LangChain, LlamaIndex, HuggingFace), uniquement pour les endpoints IA/ML, pas dans le chemin critique |
+| Base de données | PostgreSQL 16 \+ Redis | PostgreSQL : robustesse, JSONB, schémas multiples. Redis : cache, sessions, queues légères |
+| Message Bus | NATS | Communication événementielle légère, préparation au découplage futur des modules |
+| Object Storage | MinIO (S3-compatible) | Stockage fichiers auto-hébergé, économique, compatible S3 |
+| CI/CD(plus tard, pas dans le mvp) | GitHub Actions \+ Docker | Déploiement automatisé, un seul conteneur en phase monolithe |
+| Monitoring(plus tard, pas dans le mvp) | Grafana \+ Prometheus | Observabilité complète, alertes, préparation au monitoring distribué |
+
+## **Pourquoi Rust en facade et non FastAPI**
+
+FastAPI est un excellent framework Python, mais le placer en façade (API Gateway) devant des microservices Rust créerait un goulot d’étranglement absurde :
+
+* Latence : FastAPI ajoute 5 a 15ms de latence par requête (sérialisation Python, GIL, event loop asyncio) la ou Actix Web repond en dessous de 1ms
+
+* Memoire : un processus FastAPI consomme 50 a 100 Mo de RAM de base, contre 5 a 10 Mo pour Actix Web
+
+* Concurrence : Python est limité par le GIL pour le CPU-bound. Rust gère nativement des milliers de connexions concurrentes avec Tokio
+
+* Contraintes serveur : avec des ressources limitées, chaque Mo de RAM et chaque ms de latence comptent. Rust est l’allié idéal
+
+* Cohérence : un seul langage (Rust) pour toute la logique métier simplifie le développement, le déploiement et le debugging
+
+### **Role de FastAPI : sidecar IA uniquement**
+
+FastAPI reste indispensable, mais cantonné à un service sidecar dédié exclusivement aux endpoints d’intelligence artificielle. Python est inégalable pour l’écosystème IA (LangChain, LlamaIndex, HuggingFace, ONNX Runtime). Le monolithe Rust appelle le sidecar FastAPI uniquement pour les requêtes IA/ML via un appel HTTP interne, ce qui isole la latence Python du chemin critique applicatif.
+
+## **Architecture du Monolithe Modulaire**
+
+* Un seul binaire Rust (Actix Web) servant toutes les routes API REST/GraphQL
+
+* Organisation en modules Cargo (crates internes) : un crate par domaine métier
+
+* Chaque module expose un trait (interface) et une implémentation, aucun couplage direct
+
+* PostgreSQL avec un schéma par domaine (ex: scolarite.\*, finance.\*, rh.\*)
+
+* Redis pour le cache, les sessions JWT et les queues légères
+
+* NATS pour les événements inter-modules (notifications, sync, triggers)
+
+* Sidecar FastAPI pour tous les appels IA/ML (complètement isolé)
+
+* Authentification centralisée JWT \+ RBAC (Role-Based Access Control)
+
+* Multi-tenant natif : une instance, plusieurs établissements, isolation par tenant\_id
+
+* API versionnée (/api/v1/) pour la compatibilité ascendante
+
+## **Stratégie des Agents IA**
+
+* 1 agent IA spécialisé par service métier 
+
+* Agent orchestrateur central capable de déléguer aux agents spécialisés
+
+* RAG (Retrieval-Augmented Generation) sur les données spécifiques de l’établissement
+
+# **PARTIE V — STRATEGIE APPS MOBILES**
+
+## **Applications par Profil Utilisateur**
+
+### **App Enseignant (Primaire \+ Secondaire \+ Universite)**
+
+* Appel numérique en un tap (scan QR, liste nominative, géolocalisation)
+
+* Saisie des notes en temps réel avec synchronisation offline
+
+* Cahier de textes numérique et dépôt de ressources
+
+* Messagerie sécurisée avec parents et direction
+
+* Consultation de l’emploi du temps et des circulaires
+
+* Signalement d’incidents (comportement, santé, maintenance)
+
+* Assistant IA pour générer des exercices et corrections
+
+* Accès au dossier pédagogique de chaque élève
+
+* Planning de surveillance d’examens
+
+* Demande de congés et consultation de la fiche de paie
+
+### **App Parent (Primaire \+ Secondaire)**
+
+* Suivi en temps réel des absences et retards (notification push instantanée)
+
+* Consultation des notes et bulletins avec graphiques de progression
+
+* Cahier de textes et devoirs à faire
+
+* Messagerie avec les enseignants et la direction
+
+* Paiement en ligne (scolarité, cantine, transport)
+
+* Suivi GPS du bus scolaire
+
+* Carnet de santé numérique et rappels vaccination
+
+* Inscription en ligne (école, cantine, activités extrascolaires)
+
+* Calendrier des événements et réunions
+
+* Chatbot IA d’assistance 24/7
+
+### **App Élève (Secondaire — Facultatif)**
+
+* Emploi du temps interactif avec notifications
+
+* Consultation des notes et moyennes
+
+* Agenda des devoirs avec rappels intelligents
+
+* Accès aux ressources pédagogiques et bibliothèque
+
+* Assistant IA de révision (quiz, flashcards, résumés)
+
+* Orientation : tests d’aptitude et exploration des métiers
+
+* Gestion des clubs et activités extrascolaires
+
+* Forum élèves modéré
+
+* Demande d’autorisation de sortie (internat)
+
+### **App Etudiant (Universite / Grande Ecole)**
+
+* Portail complet : EDT, notes, absences, examens
+
+* Accès LMS et cours en ligne
+
+* Paiement des frais de scolarité et demande de bourses
+
+* Recherche de stages et emplois (Career Center IA)(plus tard)
+
+* Candidature mobilité internationale(plus tard)
+
+* Bibliothèque universitaire : recherche, réservation, aide IA
+
+* Vie associative : inscription clubs, événements campus
+
+* Restauration : menus, paiement mobile, horaires
+
+* Logement : demande, contrat, signalement
+
+* Chat IA campus (administratif, orientation, aide sociale)
+
+* Suivi de thèse / mémoire (doctorants)(plus tard)
+
+* Réseau alumni et mentorat
+
+## **Fonctionnalités Transversales des Apps**
+
+* Mode offline avec synchronisation automatique
+
+* Notifications push intelligentes (filtrables par urgence)
+
+* Multilingue (français, anglais, infrastructure pret pour permettre d’ajouter d’autre plus tard)
+
+* Dark mode et accessibilité (lecteur d’écran, tailles ajustables)
+
+* Chatbot IA intégré dans chaque app
+
+* Deep links vers les sections pertinentes
+
+* Widget d’accueil (résumé du jour)
+
+# **PARTIE VI — RECAPITULATIF DES AGENTS IA**
+
+***Notre plus-value stratégique : un agent IA ultra-optimisé et spécialisé pour chaque service, capable de remplacer le workflow complet du service concerné.***
+
+## **Principes Fondamentaux**
+
+* Un agent par service : chaque agent est fine-tuné sur son domaine métier spécifique
+
+* Remplacement du workflow complet : l’agent peut exécuter 100% des tâches du service de manière autonome
+
+* Human-in-the-loop : validation humaine requise pour les décisions critiques (sanctions, notes finales, budgets)
+
+* Apprentissage continu : chaque agent s’améliore avec les données de l’établissement
+
+* Interopérabilité : les agents communiquent entre eux pour des analyses croisées
+
+* Sécurité et confidentialité : cloisonnement des données, RGPD natif, audit trail complet
+
+## **Catalogue des Agents IA**
+
+| Niveau | Agent IA | Service |
+| :---- | :---- | :---- |
+| Tous niveaux | **Directeur Virtuel** | Direction et Administration |
+| Tous niveaux | **Pedagogue** | Service Pedagogique |
+| Tous niveaux | **Evaluateur** | Evaluations et Notes |
+| Tous niveaux | **Surveillant Virtuel** | Vie Scolaire et Presence |
+| Tous niveaux | **Comptable Virtuel** | Finances et Comptabilite |
+| Tous niveaux | **RH Manager** | Ressources Humaines |
+| Tous niveaux | **Chef Virtuel** | Cantine et Restauration |
+| Tous niveaux | **Infirmier Virtuel** | Sante Scolaire |
+| Tous niveaux | **Facility Manager** | Entretien et Maintenance |
+| Tous niveaux | **Logisticien Virtuel** | Transport Scolaire |
+| Tous niveaux | **Community Manager** | Communication |
+| Tous niveaux | **Bien-Etre** | Social et Psychologique |
+| Secondaire+ | **Examinateur** | Examens Officiels |
+| Secondaire+ | **Conseiller d'Orientation** | Orientation |
+| Secondaire+ | **Assistant Eleve** | Portail Eleve |
+| Secondaire | **Gestionnaire d'Internat** | Internat |
+| Secondaire+ | **Documentaliste** | CDI / Bibliotheque |
+| Universite | **Stratege** | Gouvernance |
+| Universite | **Secretaire General** | Administration |
+| Universite | **Registraire** | Scolarite et Admissions |
+| Universite | **Directeur Academique** | Pedagogique Superieur |
+| Universite | **Research Manager** | Recherche et Valorisation |
+| Universite | **International Advisor** | Relations Internationales |
+| Universite | **Career Coach** | Insertion Professionnelle |
+| Universite | **CFO Virtuel** | Finances Universitaires |
+| Universite | **DRH Universitaire** | RH Universitaire |
+| Universite | **Campus Life** | Vie Etudiante |
+| Universite | **Brand Manager** | Communication et Marketing |
+| Universite | **DSI** | Systemes d'Information |
+| Universite | **Campus Manager** | Patrimoine et Securite |
+| Universite | **Bibliothecaire Virtuel** | BU |
+| Universite | **Quality Assurance** | Qualite et Accreditation |
+| Universite | **Startup Advisor** | Incubateur et Innovation |
+| Universite | **Campus Life Services** | Restauration et Hebergement |
+
+**Total : 34 agents IA spécialisés couvrant l’intégralité des workflows de gestion scolaire et universitaire.**
+
