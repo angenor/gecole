@@ -469,7 +469,107 @@ FastAPI reste indispensable, mais cantonné à un service sidecar dédié exclus
 
 * RAG (Retrieval-Augmented Generation) sur les données spécifiques de l’établissement
 
+* **Auto-amélioration continue** : chaque agent apprend des interactions et workflows de l’établissement qui l’adopte, et génère automatiquement de nouvelles skills (compétences spécialisées) adaptées au contexte local (voir Partie VI pour le détail du mécanisme)
+
+## **Stratégie Applicative : 1 App Modulaire par Profil, Niveaux Activables**
+
+### **Décision architecturale**
+
+Plutôt que 3 applications distinctes par niveau (Primaire / Secondaire / Université), la plateforme adopte une **application unique par profil utilisateur** avec activation dynamique des modules selon le niveau de l’établissement (tenant).
+
+### **Justification**
+
+* **Chevauchement massif des services** : le primaire et le secondaire partagent 12 services sur 17 (70% de code commun). Trois apps séparées multiplieraient la maintenance par 3 pour un gain minimal.
+
+* **Cohérence avec le multi-tenant** : le backend est déjà conçu pour isoler par `tenant_id` avec des modules activables. Le frontend suit la même logique.
+
+* **Coût de développement** : une seule codebase Flutter à maintenir au lieu de trois. Les économies sont significatives en développement, tests et déploiement.
+
+* **Groupes scolaires multi-niveaux** : un groupe possédant un primaire et un secondaire (cas fréquent en Afrique francophone) bénéficie d’un tableau de bord unifié sans jongler entre plusieurs applications.
+
+* **App stores simplifiés** : un seul listing par profil utilisateur, pas de confusion pour les parents ou enseignants.
+
+### **Mécanisme d’activation par tenant**
+
+Le tenant (établissement) déclare son niveau lors de la configuration initiale. Seuls les modules correspondants sont chargés et affichés côté frontend :
+
+| Niveau | Modules activés |
+| :---- | :---- |
+| **Primaire** | 12 modules de base |
+| **Secondaire** | 12 modules de base enrichis + 5 modules spécifiques (examens officiels, orientation, portail élève, internat, CDI) |
+| **Université** | 18 modules spécifiques au supérieur |
+
+Côté backend Rust, la configuration tenant contrôle les modules accessibles :
+
+```rust
+struct TenantConfig {
+    level: SchoolLevel,           // Primary | Secondary | University
+    enabled_modules: Vec<Module>, // Modules activés pour ce tenant
+}
+
+enum SchoolLevel {
+    Primary,
+    Secondary,
+    University,
+}
+```
+
+### **Organisation Flutter (structure des modules)**
+
+```
+lib/
+├── core/                    # Auth, routing, theme, tenant config, RBAC
+├── modules/
+│   ├── shared/              # 12 services communs (direction, finance, RH, cantine...)
+│   │   ├── administration/
+│   │   ├── pedagogie/
+│   │   ├── evaluations/
+│   │   ├── vie_scolaire/
+│   │   ├── finances/
+│   │   ├── rh/
+│   │   ├── cantine/
+│   │   ├── sante/
+│   │   ├── maintenance/
+│   │   ├── transport/
+│   │   ├── communication/
+│   │   └── social/
+│   ├── secondaire/          # 5 modules spécifiques secondaire
+│   │   ├── examens_officiels/
+│   │   ├── orientation/
+│   │   ├── portail_eleve/
+│   │   ├── internat/
+│   │   └── cdi_bibliotheque/
+│   └── universite/          # 18 modules spécifiques université
+│       ├── gouvernance/
+│       ├── secretariat_general/
+│       ├── scolarite_admissions/
+│       ├── academique/
+│       ├── examens_deliberations/
+│       ├── recherche/
+│       ├── relations_internationales/
+│       ├── career_center/
+│       ├── finances_univ/
+│       ├── rh_univ/
+│       ├── vie_etudiante/
+│       ├── communication_marketing/
+│       ├── systemes_information/
+│       ├── patrimoine_securite/
+│       ├── bibliotheque_univ/
+│       ├── qualite_accreditation/
+│       ├── incubateur/
+│       └── restauration_hebergement/
+├── apps/                    # Shell apps par profil utilisateur
+│   ├── enseignant/          # Tous niveaux (primaire + secondaire + université)
+│   ├── parent/              # Primaire + secondaire
+│   ├── eleve/               # Secondaire uniquement
+│   └── etudiant/            # Université uniquement
+```
+
+Chaque shell app (`apps/`) compose dynamiquement son interface en chargeant les modules activés pour le tenant connecté. Un enseignant dans une école primaire voit les 12 modules de base ; le même profil enseignant dans une université voit les modules universitaires correspondants.
+
 # **PARTIE V — STRATEGIE APPS MOBILES**
+
+*Conformément à la stratégie applicative définie en Partie IV (1 app modulaire par profil, niveaux activables), les applications mobiles sont organisées par profil utilisateur. Chaque app charge dynamiquement les modules correspondant au niveau de l’établissement (tenant) auquel l’utilisateur est rattaché.*
 
 ## **Applications par Profil Utilisateur**
 
@@ -591,11 +691,108 @@ FastAPI reste indispensable, mais cantonné à un service sidecar dédié exclus
 
 * Human-in-the-loop : validation humaine requise pour les décisions critiques (sanctions, notes finales, budgets)
 
-* Apprentissage continu : chaque agent s’améliore avec les données de l’établissement
+* **Auto-amélioration continue avec génération automatique de skills** (voir section dédiée ci-dessous)
 
 * Interopérabilité : les agents communiquent entre eux pour des analyses croisées
 
 * Sécurité et confidentialité : cloisonnement des données, RGPD natif, audit trail complet
+
+## **Auto-Amélioration des Agents et Génération Automatique de Skills**
+
+### **Concept central**
+
+Chaque agent IA ne se contente pas d’exécuter des tâches prédéfinies : il **observe, apprend et s’adapte** en permanence aux workflows spécifiques de l’établissement qui l’adopte. Au fil des interactions, chaque agent génère automatiquement de nouvelles **skills** (compétences spécialisées réutilisables) propres au contexte local de l’école.
+
+### **Boucle d’auto-amélioration**
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                                                         │
+│   1. OBSERVER                                           │
+│   L’agent observe les interactions quotidiennes :       │
+│   actions des utilisateurs, décisions prises,           │
+│   corrections apportées, workflows répétés              │
+│                        ↓                                │
+│   2. DÉTECTER DES PATTERNS                              │
+│   L’agent identifie des schémas récurrents :            │
+│   tâches répétitives, séquences d’actions fréquentes,   │
+│   décisions qui reviennent, erreurs corrigées           │
+│                        ↓                                │
+│   3. GÉNÉRER UNE SKILL                                  │
+│   L’agent crée automatiquement une nouvelle skill :     │
+│   un workflow automatisé, une règle métier locale,      │
+│   un template de document, une procédure optimisée      │
+│                        ↓                                │
+│   4. VALIDER (Human-in-the-loop)                        │
+│   L’administrateur valide, ajuste ou rejette            │
+│   la skill proposée avant activation                    │
+│                        ↓                                │
+│   5. DÉPLOYER ET MESURER                                │
+│   La skill est activée, son impact est mesuré           │
+│   (temps gagné, erreurs évitées, satisfaction)           │
+│                        ↓                                │
+│   ───────── Retour à l’étape 1 ─────────               │
+│                                                         │
+└─────────────────────────────────────────────────────────┘
+```
+
+### **Exemples concrets de skills auto-générées**
+
+| Agent | Situation observée | Skill auto-générée |
+| :---- | :---- | :---- |
+| **Comptable Virtuel** | 80% des parents de l’école X paient par mobile money entre le 1er et le 5 du mois | Skill « Rappel de paiement optimisé » : envoie les rappels le 28 du mois précédent uniquement par canal mobile money |
+| **Surveillant Virtuel** | Chaque lundi, le taux d’absence est 3x supérieur au reste de la semaine | Skill « Alerte lundi critique » : déclenche un suivi renforcé le lundi matin avec notification proactive aux parents |
+| **Pédagogue** | Les enseignants de maths de l’école Y créent toujours leurs évaluations avec le même barème | Skill « Template évaluation maths École Y » : pré-remplit le barème et la structure des évaluations de maths |
+| **Directeur Virtuel** | Le directeur génère le même rapport de réunion chaque vendredi avec les mêmes KPIs | Skill « Rapport hebdo vendredi » : génère automatiquement le rapport chaque vendredi à 16h avec les KPIs habituels |
+| **Community Manager** | Les parents de l’école Z posent toujours les mêmes 5 questions à chaque rentrée | Skill « FAQ rentrée École Z » : le chatbot répond automatiquement à ces questions avec les réponses validées |
+| **RH Manager** | Chaque fin de mois, les mêmes 3 enseignants demandent une attestation de travail | Skill « Attestation récurrente » : génère et envoie automatiquement l’attestation le dernier jour du mois |
+| **Évaluateur** | En école primaire, les appréciations du bulletin suivent un vocabulaire spécifique à l’établissement | Skill « Appréciations locales » : génère les appréciations en utilisant le vocabulaire et le ton validés par la direction |
+| **Registraire** (université) | 60% des dossiers incomplets manquent la même pièce (relevé de notes bac) | Skill « Pré-vérification ciblée » : alerte le candidat sur cette pièce spécifique dès le début de la candidature |
+
+### **Types de skills auto-générées**
+
+| Type | Description | Exemple |
+| :---- | :---- | :---- |
+| **Workflow automatisé** | Séquence d’actions détectée comme récurrente, transformée en processus automatique | Inscription → vérification pièces → affectation classe → notification parent |
+| **Règle métier locale** | Règle spécifique à l’établissement, déduite des décisions répétées | « Dans cette école, les élèves avec >3 absences injustifiées sont convoqués avec les parents » |
+| **Template intelligent** | Document ou formulaire pré-rempli selon les habitudes locales | Bulletin avec en-tête, barème et appréciations adaptés à l’école |
+| **Prédiction contextuelle** | Modèle prédictif entraîné sur les données locales | Prédiction des élèves à risque de décrochage basée sur les patterns de l’établissement |
+| **Optimisation de timing** | Identification des meilleurs moments pour les actions | Envoi des notifications aux parents à 18h30 (pic de lecture détecté pour cette école) |
+| **Réponse FAQ locale** | Réponses automatiques aux questions fréquentes spécifiques à l’établissement | Réponses sur les horaires, tarifs, procédures propres à l’école |
+
+### **Architecture technique de l’auto-amélioration**
+
+* **Stockage des skills** : chaque skill est sauvegardée dans un registre par tenant (isolation complète entre établissements). Structure : nom, type, déclencheur, action, métriques de performance, statut (brouillon / validé / actif / archivé).
+
+* **Pipeline d’apprentissage** : le sidecar FastAPI (IA) analyse périodiquement les logs d’interactions de chaque agent, détecte les patterns via clustering et analyse de séquences, et propose de nouvelles skills.
+
+* **Validation obligatoire** : aucune skill n’est activée sans validation explicite d’un administrateur de l’établissement. L’agent propose, l’humain dispose.
+
+* **Métriques d’impact** : chaque skill active est mesurée en continu (temps gagné, taux d’utilisation, taux d’erreur, satisfaction utilisateur). Les skills sous-performantes sont automatiquement signalées pour révision.
+
+* **Versioning** : les skills évoluent avec le temps. Chaque modification est versionnée et traçable (audit trail complet).
+
+* **Partage inter-établissements (optionnel)** : un établissement peut choisir de publier une skill performante dans un **catalogue communautaire**. D’autres établissements du même niveau peuvent l’adopter et l’adapter. Ce partage est toujours volontaire et anonymisé (aucune donnée de l’établissement d’origine n’est exposée).
+
+### **Gouvernance des skills**
+
+| Rôle | Droits |
+| :---- | :---- |
+| **Agent IA** | Propose des skills, mesure leur impact, suggère des améliorations |
+| **Administrateur établissement** | Valide, modifie, active, désactive ou supprime les skills |
+| **Super-admin plateforme** | Accède au catalogue communautaire, modère les skills partagées |
+
+### **Cycle de maturité d’un agent**
+
+À mesure qu’un agent accumule des skills validées, il devient de plus en plus spécialisé pour son établissement :
+
+* **Mois 1-3 (Découverte)** : l’agent exécute les tâches de base avec les workflows standard. Il observe et accumule des données.
+
+* **Mois 3-6 (Apprentissage)** : premières propositions de skills basées sur les patterns détectés. L’administrateur valide les plus pertinentes.
+
+* **Mois 6-12 (Spécialisation)** : l’agent dispose d’une dizaine de skills actives. Il anticipe les besoins et automatise les tâches répétitives spécifiques à l’école.
+
+* **Mois 12+ (Expertise)** : l’agent est devenu un expert du fonctionnement de cet établissement précis. Il propose des optimisations proactives et détecte les anomalies avant qu’elles ne deviennent des problèmes.
 
 ## **Catalogue des Agents IA**
 
