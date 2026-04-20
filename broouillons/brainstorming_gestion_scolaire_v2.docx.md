@@ -794,6 +794,461 @@ Chaque agent IA ne se contente pas d’exécuter des tâches prédéfinies : il 
 
 * **Mois 12+ (Expertise)** : l’agent est devenu un expert du fonctionnement de cet établissement précis. Il propose des optimisations proactives et détecte les anomalies avant qu’elles ne deviennent des problèmes.
 
+## **Optimisation des Coûts : Chargement Intelligent des Outils et Skills**
+
+### **Le problème**
+
+Chaque appel à un LLM est facturé au nombre de tokens (entrée + sortie). Un agent qui chargerait systématiquement **tous** ses outils et **toutes** ses skills dans le contexte à chaque requête consommerait des milliers de tokens inutiles. Avec 34 agents et des dizaines de skills par établissement, les coûts exploseraient sans stratégie d’optimisation.
+
+**Objectif : charger le minimum de contexte nécessaire pour produire le maximum de résultat.**
+
+### **Stratégie en 3 couches : Classify → Select → Execute**
+
+```
+Requête utilisateur
+       │
+       ▼
+┌──────────────────────────────────────────┐
+│  COUCHE 1 — CLASSIFICATION (très léger)  │
+│                                          │
+│  Modèle petit et rapide (Haiku-class)    │
+│  Coût : ~50-100 tokens                   │
+│  Rôle : identifier l’intention et        │
+│  le domaine métier de la requête         │
+│                                          │
+│  Entrée : requête brute                  │
+│  Sortie : { agent, intention, urgence }  │
+└──────────────┬───────────────────────────┘
+               │
+               ▼
+┌──────────────────────────────────────────┐
+│  COUCHE 2 — SÉLECTION (léger)            │
+│                                          │
+│  Logique déterministe (pas de LLM)       │
+│  Coût : 0 tokens                         │
+│  Rôle : charger uniquement les outils    │
+│  et skills pertinents pour l’intention   │
+│  détectée                                │
+│                                          │
+│  Entrée : { agent, intention }           │
+│  Sortie : contexte minimal ciblé         │
+└──────────────┬───────────────────────────┘
+               │
+               ▼
+┌──────────────────────────────────────────┐
+│  COUCHE 3 — EXÉCUTION (optimisé)         │
+│                                          │
+│  Modèle principal (Sonnet/Opus-class)    │
+│  Coût : maîtrisé car contexte minimal    │
+│  Rôle : exécuter la tâche avec le        │
+│  contexte ciblé chargé                   │
+│                                          │
+│  Entrée : requête + contexte minimal     │
+│  Sortie : réponse / action               │
+└──────────────────────────────────────────┘
+```
+
+### **Techniques d’optimisation détaillées**
+
+#### **1. Index léger des skills (métadonnées seules)**
+
+Chaque skill est stockée en deux niveaux :
+
+| Niveau | Contenu | Taille | Quand charger |
+| :---- | :---- | :---- | :---- |
+| **Fiche** (index) | Nom, type, mots-clés déclencheurs, description 1 ligne | ~30 tokens | Toujours disponible en mémoire |
+| **Corps complet** | Instructions détaillées, paramètres, templates, logique | ~200-2000 tokens | Uniquement si la skill est sélectionnée |
+
+L’agent ne charge **jamais** le corps complet de toutes ses skills. Il consulte l’index (léger), sélectionne les 1 à 3 skills pertinentes, puis charge uniquement leur corps.
+
+**Exemple :** L’agent Comptable Virtuel a 15 skills actives. Un parent demande « quand dois-je payer les frais du trimestre ? ». L’index identifie la skill « Échéancier paiements ». Seul le corps de cette skill est chargé. Économie : ~14 skills × ~500 tokens = **~7 000 tokens économisés** par requête.
+
+#### **2. Classification d’intention ultra-légère**
+
+Avant tout appel au LLM principal, un modèle petit et rapide (type Haiku) classifie la requête en ~50 tokens :
+
+```json
+{
+  "agent": "comptable_virtuel",
+  "intent": "consultation_echeancier",
+  "skills_needed": ["echeancier_paiements"],
+  "tools_needed": ["read_student_fees", "calendar"],
+  "complexity": "low"
+}
+```
+
+Ce pré-routage coûte ~100x moins cher qu’un appel au modèle principal et permet de ne charger que le strict nécessaire.
+
+#### **3. Routage par complexité (choix du modèle)**
+
+Toutes les requêtes ne nécessitent pas le même modèle. Le classifieur détermine aussi la puissance nécessaire :
+
+| Complexité | Modèle | Coût relatif | Exemples |
+| :---- | :---- | :---- | :---- |
+| **Faible** | Haiku-class | x1 | Consultation d’infos, FAQ, lecture de données |
+| **Moyenne** | Sonnet-class | x5 | Génération de documents, analyse simple, planification |
+| **Élevée** | Opus-class | x15 | Analyse croisée multi-services, décisions stratégiques, génération de nouvelles skills |
+
+**Résultat** : 70-80% des requêtes quotidiennes (consultations, FAQ, lectures) sont traitées par le modèle le moins cher. Seules les tâches complexes mobilisent les modèles puissants.
+
+#### **4. Cache de contexte par profil d’usage**
+
+Chaque agent mémorise les combinaisons outils+skills les plus fréquentes par tenant et les pré-assemble en **context packs** réutilisables :
+
+```
+Context Pack "Saisie notes maths 6ème" (Agent Évaluateur, École X)
+├── Tool: write_grades
+├── Tool: get_class_roster
+├── Skill: "Template évaluation maths École X"
+└── Taille totale: ~400 tokens (au lieu de ~3000 si tout chargé)
+```
+
+Ces packs sont mis en cache côté serveur (Redis). Si la même combinaison est demandée dans les 5 minutes, le contexte est servi sans reconstruction.
+
+#### **5. Prompt compacté et structuré**
+
+Les instructions système de chaque agent utilisent un format compacté optimisé pour les tokens :
+
+| Approche | Tokens | Efficacité |
+| :---- | :---- | :---- |
+| Prose complète : « Tu es un agent comptable virtuel qui gère les finances... » | ~500 | Faible |
+| Structuré compacté : rôle + règles en YAML/liste | ~150 | Haute |
+| Ultra-compacté : shortcodes + références | ~80 | Maximale |
+
+**Exemple de prompt compacté :**
+
+```yaml
+role: comptable_virtuel
+tenant: ecole_x
+level: primary
+rules:
+  - currency: XOF
+  - payment_channels: [mobile_money, cash, bank]
+  - fiscal_year: sept-aug
+active_skills: [echeancier_paiements, rappel_28]
+```
+
+Versus la version prose qui prendrait 5x plus de tokens pour transmettre la même information.
+
+#### **6. Résumé progressif des conversations longues**
+
+Pour les interactions multi-tours (ex: un directeur qui pose plusieurs questions enchaînées), l’historique de conversation est résumé au-delà d’un seuil :
+
+* **Derniers 3 messages** : conservés intégralement (contexte immédiat)
+* **Messages 4 à 10** : résumé en ~100 tokens (points clés)
+* **Messages 11+** : archivés, accessibles uniquement si l’agent détecte qu’il en a besoin
+
+Cela empêche l’explosion du contexte dans les sessions longues.
+
+### **Impact estimé sur les coûts**
+
+| Stratégie | Réduction estimée des tokens |
+| :---- | :---- |
+| Index léger (skills non chargées en masse) | -60 à 70% |
+| Classification Haiku avant exécution | -20 à 30% (requêtes simples traitées par petit modèle) |
+| Routage par complexité | -40 à 50% (80% des requêtes sur modèle léger) |
+| Cache de context packs | -15 à 25% (requêtes récurrentes) |
+| Prompts compactés | -10 à 15% |
+| Résumé progressif | -20 à 30% (sessions longues) |
+| **Cumulé** | **-70 à 85% par rapport à un chargement naïf** |
+
+### **Architecture du pipeline de routage**
+
+```
+                    ┌─────────────┐
+  Requête ────────▶ │  Classifieur │ (Haiku, ~50-100 tokens)
+                    │  d’intention  │
+                    └──────┬──────┘
+                           │
+                    ┌──────▼──────┐
+                    │  Sélecteur   │ (Déterministe, 0 token)
+                    │  de contexte │
+                    └──────┬──────┘
+                           │
+              ┌────────────┼────────────┐
+              │            │            │
+       ┌──────▼──┐  ┌──────▼──┐  ┌──────▼──┐
+       │  Haiku   │  │ Sonnet  │  │  Opus   │
+       │ (simple) │  │ (moyen) │  │(complexe│
+       └──────┬───┘  └──────┬──┘  └──────┬──┘
+              │            │            │
+              └────────────┼────────────┘
+                           │
+                    ┌──────▼──────┐
+                    │  Cache Redis │ (context packs, résumés)
+                    └─────────────┘
+```
+
+### **Métriques de suivi des coûts**
+
+Chaque tenant dispose d’un **dashboard de consommation IA** affichant :
+
+* **Tokens consommés** par agent, par jour/semaine/mois
+* **Coût par requête** moyen (avec tendance)
+* **Taux de cache hit** (requêtes servies depuis le cache)
+* **Répartition par modèle** (% Haiku / Sonnet / Opus)
+* **Skills les plus consommatrices** (pour optimisation ciblée)
+* **Budget IA restant** (si le tenant a un plafond configuré)
+
+L’administrateur peut fixer un **plafond mensuel de tokens** par agent. Si le plafond est atteint, l’agent bascule en mode dégradé (modèle léger uniquement, skills désactivées, réponses courtes) plutôt que de couper le service.
+
+## **Fiabilité des Agents : Stratégie Anti-Hallucination et Anti-Obsolescence**
+
+### **Le risque**
+
+Un LLM peut produire deux types d’erreurs catastrophiques dans un contexte scolaire :
+
+* **Hallucination** : inventer une information qui n’existe pas (un montant de frais inexact, une date d’examen fictive, une note fausse, un règlement inventé)
+* **Obsolescence** : donner une information périmée issue de son entraînement au lieu de consulter les données actuelles (ancien tarif, ancien calendrier, ancien règlement)
+
+Dans une plateforme de gestion scolaire, ces erreurs ont des conséquences directes : un parent paie le mauvais montant, un élève rate un examen, un enseignant applique un barème erroné. **La confiance se perd en une seule erreur.**
+
+### **Principe fondamental : le LLM ne sait rien, la base de données sait tout**
+
+L’agent IA ne doit **jamais** puiser dans ses connaissances d’entraînement pour répondre à une question factuelle sur l’établissement. Son rôle est de **comprendre l’intention**, **interroger les sources fiables** (base de données, documents, API), puis **formuler la réponse** à partir des données récupérées.
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│                                                              │
+│   ❌ INTERDIT : LLM → réponse directe depuis sa mémoire     │
+│                                                              │
+│   « Les frais de scolarité sont de 150 000 FCFA »           │
+│   (inventé ou périmé — aucune source vérifiable)             │
+│                                                              │
+│   ✅ OBLIGATOIRE : LLM → requête DB → réponse sourcée       │
+│                                                              │
+│   Requête SQL → tarif_scolarite WHERE tenant=X AND annee=Y  │
+│   → « Les frais de scolarité pour 2026-2027 sont de         │
+│     175 000 FCFA (source : grille tarifaire mise à jour      │
+│     le 15/03/2026) »                                         │
+│                                                              │
+└──────────────────────────────────────────────────────────────┘
+```
+
+### **Les 7 garde-fous anti-hallucination**
+
+#### **1. Architecture Retrieval-First (données avant génération)**
+
+Chaque réponse factuelle suit un pipeline strict :
+
+```
+Requête utilisateur
+       │
+       ▼
+┌─────────────────┐
+│ 1. Comprendre    │  LLM classifie l’intention
+│    l’intention   │  (pas de réponse à ce stade)
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│ 2. Récupérer     │  Code déterministe : SQL, API interne,
+│    les données   │  lecture de fichiers → données fraîches
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│ 3. Formuler la   │  LLM formule la réponse UNIQUEMENT
+│    réponse       │  à partir des données récupérées
+└────────┬────────┘
+         │
+         ▼
+┌─────────────────┐
+│ 4. Valider la    │  Vérification automatique :
+│    réponse       │  chaque fait cité = une source traçable
+└─────────────────┘
+```
+
+Le LLM n’est **jamais** la source d’information. Il est le **traducteur** entre les données brutes et le langage naturel.
+
+#### **2. Grounding obligatoire : chaque fait doit avoir une source**
+
+Toute information factuelle dans une réponse doit être accompagnée d’une **référence traçable** vers la donnée source :
+
+| Type d’info | Source obligatoire | Exemple de traçage |
+| :---- | :---- | :---- |
+| Montant financier | Table `fees` | `[source: fees.id=1234, updated_at=2026-03-15]` |
+| Date d’examen | Table `exams_schedule` | `[source: exams_schedule.id=567]` |
+| Note d’un élève | Table `grades` | `[source: grades.id=890]` |
+| Règlement intérieur | Document `reglement_v3.pdf` | `[source: doc.id=456, page 12]` |
+| Emploi du temps | Table `timetable` | `[source: timetable.week=2026-W15]` |
+
+Si l’agent ne trouve **aucune source** pour répondre, il doit le dire explicitement : *« Je n’ai pas cette information dans la base de données. Veuillez contacter le secrétariat. »* — **jamais** inventer une réponse plausible.
+
+#### **3. Zones interdites au LLM (code déterministe uniquement)**
+
+Certaines opérations sont trop critiques pour être confiées au LLM. Elles sont exécutées par du **code Rust déterministe**, sans passer par le LLM :
+
+| Opération | Pourquoi pas le LLM | Méthode |
+| :---- | :---- | :---- |
+| **Calcul de moyennes et notes** | Un LLM peut arrondir mal ou inverser des coefficients | Fonction Rust avec tests unitaires |
+| **Calcul de frais et factures** | Erreur = litige financier | Logique comptable codée en dur |
+| **Génération de relevés de notes officiels** | Document légal, aucune marge d’erreur | Template + données brutes, pas de génération LLM |
+| **Comptage d’absences** | Doit être exact au chiffre près | Requête SQL `COUNT(*)` |
+| **Échéances réglementaires** | Dates légales non négociables | Calendrier codé en dur |
+
+**Règle : si la réponse est un chiffre, une date, un montant ou un document officiel → code déterministe. Le LLM n’intervient que pour la formulation en langage naturel autour de ces données.**
+
+#### **4. Validation post-génération (fact-checking automatique)**
+
+Avant qu’une réponse soit envoyée à l’utilisateur, un **validateur automatique** vérifie :
+
+```
+Réponse générée par le LLM
+         │
+         ▼
+┌─────────────────────────────────────────────────┐
+│  VALIDATEUR POST-GÉNÉRATION                     │
+│                                                 │
+│  ✓ Chaque montant cité = vérifié en DB          │
+│  ✓ Chaque date citée = existe dans le calendrier│
+│  ✓ Chaque nom d’élève/parent = existe en DB     │
+│  ✓ Aucune affirmation sans source identifiée    │
+│  ✓ Pas de contradiction avec les données DB     │
+│  ✓ Pas d’information hors périmètre du tenant   │
+│                                                 │
+│  Si échec → réponse bloquée, fallback déclenché │
+└─────────────────────────────────────────────────┘
+```
+
+Si le validateur détecte une incohérence (ex: le LLM cite un montant de 150 000 FCFA alors que la DB indique 175 000 FCFA), la réponse est **bloquée** et remplacée par une réponse de fallback sûre tirée directement des données brutes.
+
+#### **5. Fraîcheur des données : timestamps et invalidation**
+
+Chaque donnée récupérée porte un **timestamp de dernière mise à jour**. L’agent applique des règles de fraîcheur :
+
+| Type de donnée | Durée de validité | Action si périmé |
+| :---- | :---- | :---- |
+| Tarifs et frais | Vérifié à chaque requête (toujours frais) | Requête DB systématique |
+| Emploi du temps | Valide 24h en cache | Re-fetch si cache > 24h |
+| Calendrier scolaire | Valide 7 jours en cache | Re-fetch hebdomadaire |
+| Règlement intérieur | Valide 30 jours en cache | Re-fetch mensuel + alerte si modifié |
+| Notes et bulletins | Vérifié à chaque requête (toujours frais) | Requête DB systématique |
+
+**Les données financières et académiques ne sont JAMAIS mises en cache** — elles sont toujours lues en temps réel depuis la base de données.
+
+#### **6. Niveau de confiance et transparence**
+
+Chaque réponse de l’agent est accompagnée d’un **indicateur de confiance** visible par l’utilisateur :
+
+| Niveau | Signification | Affichage |
+| :---- | :---- | :---- |
+| **Vérifié** | Donnée issue directement de la DB, validée automatiquement | Badge vert ✓ |
+| **Probable** | Analyse ou recommandation basée sur des données, mais interprétation IA | Badge orange ~ |
+| **Incertain** | L’agent n’a pas trouvé de source fiable ou la question sort de son périmètre | Badge rouge — accompagné de « contactez le secrétariat » |
+
+**Exemples :**
+
+* ✓ *« Les frais du trimestre 2 sont de 175 000 FCFA, payables avant le 15 janvier 2027. »* → **Vérifié** (données DB)
+* ~ *« D’après les résultats du trimestre 1, votre enfant pourrait bénéficier d’un soutien en mathématiques. »* → **Probable** (analyse IA)
+* — *« Je ne dispose pas d’informations sur les tarifs de l’internat pour l’année prochaine. Le secrétariat pourra vous renseigner. »* → **Incertain** (pas de source)
+
+L’utilisateur sait toujours **à quel point il peut se fier** à la réponse.
+
+#### **7. Périmètre strict : l’agent refuse ce qu’il ne sait pas**
+
+Chaque agent a un **périmètre de compétence défini**. Il ne répond qu’aux questions relevant de son domaine et de son tenant :
+
+* L’agent Comptable ne répond pas aux questions pédagogiques
+* L’agent Pédagogue ne communique pas de montants financiers
+* Aucun agent ne donne de conseil médical, juridique ou psychologique au-delà des informations factuelles de la base
+* Aucun agent ne répond sur les données d’un autre établissement (isolation tenant)
+
+**Prompt système de chaque agent (extrait) :**
+
+```yaml
+boundaries:
+  - NEVER answer from training knowledge for factual questions
+  - ALWAYS query the database before stating any fact
+  - REFUSE to answer if no verified source is found
+  - REFUSE questions outside your service domain
+  - NEVER invent dates, amounts, names, or regulations
+  - ALWAYS show data source and freshness timestamp
+  - DELEGATE to human when confidence < threshold
+```
+
+### **Gestion des cas limites**
+
+| Situation | Comportement de l’agent |
+| :---- | :---- |
+| Donnée introuvable en DB | « Je n’ai pas cette information. Contactez [service concerné]. » |
+| Question ambiguë | Demande de clarification avant de répondre |
+| Question hors périmètre | « Cette question relève du service [X]. Voulez-vous que je vous redirige ? » |
+| Donnée potentiellement obsolète (timestamp > seuil) | « Cette information date du [date]. Elle peut avoir changé. Vérifiez auprès de [service]. » |
+| Contradiction entre deux sources | Alerte l’administrateur, ne répond pas à l’utilisateur tant que la contradiction n’est pas résolue |
+| L’utilisateur insiste pour une réponse inventée | Refuse poliment : « Je préfère ne pas vous donner une information dont je ne suis pas certain. » |
+
+### **Pipeline complet de fiabilité**
+
+```
+  Requête utilisateur
+         │
+         ▼
+  ┌──────────────────┐
+  │ Classification    │ intention + périmètre
+  │ d’intention       │ (Haiku, ~50 tokens)
+  └────────┬─────────┘
+           │
+     Hors périmètre? ──YES──▶ « Je ne peux pas répondre à cela. »
+           │
+           NO
+           │
+           ▼
+  ┌──────────────────┐
+  │ Récupération      │ SQL / API / Documents
+  │ des données       │ (code déterministe)
+  └────────┬─────────┘
+           │
+     Données trouvées? ──NO──▶ « Information non disponible. Contactez... »
+           │
+          YES
+           │
+           ▼
+  ┌──────────────────┐
+  │ Données critiques │ montant / note / date officielle?
+  │ (chiffres exacts) │
+  └────────┬─────────┘
+           │
+     Critique? ──YES──▶ Réponse par code déterministe (pas de LLM)
+           │                  + formulation minimale autour
+           NO
+           │
+           ▼
+  ┌──────────────────┐
+  │ Génération LLM    │ formulation en langage naturel
+  │ (grounded)        │ à partir des données récupérées
+  └────────┬─────────┘
+           │
+           ▼
+  ┌──────────────────┐
+  │ Validation post-  │ fact-checking automatique
+  │ génération        │ (chaque fait = source DB)
+  └────────┬─────────┘
+           │
+     Validé? ──NO──▶ Fallback : données brutes formatées
+           │
+          YES
+           │
+           ▼
+  ┌──────────────────┐
+  │ Réponse envoyée   │ avec badge de confiance
+  │ à l’utilisateur   │ + source + timestamp
+  └──────────────────┘
+```
+
+### **Métriques de fiabilité**
+
+Le dashboard administrateur inclut un onglet **Fiabilité IA** :
+
+* **Taux de grounding** : % de réponses avec source DB identifiée (cible : >98%)
+* **Taux de fallback** : % de réponses bloquées par le validateur (alerte si >5%)
+* **Taux de refus** : % de questions où l’agent a refusé de répondre (normal : 5-10%)
+* **Taux de contradiction** : % de cas où le validateur a détecté une incohérence
+* **Satisfaction utilisateur** : feedback direct sur la pertinence des réponses
+* **Incidents d’hallucination** : nombre de cas signalés par les utilisateurs (cible : 0)
+
+Chaque incident signalé déclenche une **analyse post-mortem** : pourquoi l’agent a produit cette réponse, quel garde-fou a échoué, et quelle correction appliquer (nouvelle règle, nouveau test de validation, ajustement du prompt).
+
 ## **Catalogue des Agents IA**
 
 | Niveau | Agent IA | Service |
